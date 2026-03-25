@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прогноз Балла Лицеиста</title>
+    <style>
+        :root {
+            --bg: #f0f2f5; --card: #ffffff; --text: #2d3436; --accent: #6c5ce7;
+        }
+        body.dark-mode {
+            --bg: #1a1a1c; --card: #2d2d2f; --text: #e0e0e0;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text);
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; transition: 0.3s;
+        }
+        .calc-card {
+            background: var(--card); padding: 30px; border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); width: 100%; max-width: 380px; text-align: center; position: relative;
+        }
+        .theme-toggle { position: absolute; top: 20px; right: 20px; cursor: pointer; border: none; background: none; font-size: 20px; }
+        h2 { margin-top: 0; color: var(--accent); }
+
+        input {
+            width: 100%; padding: 14px; background: rgba(0,0,0,0.03); border: 2px solid transparent;
+            border-radius: 14px; box-sizing: border-box; font-size: 16px; color: var(--text); outline: none; margin-bottom: 15px;
+        }
+        body.dark-mode input { background: rgba(255,255,255,0.05); }
+        input:focus { border-color: var(--accent); }
+
+        .predict-title { font-size: 12px; font-weight: bold; margin-bottom: 10px; opacity: 0.7; text-align: left; }
+        .btn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+        .score-btn {
+            padding: 10px; border-radius: 10px; border: 1px solid var(--accent);
+            background: none; color: var(--accent); cursor: pointer; font-weight: bold; transition: 0.2s;
+        }
+        .score-btn:hover { background: var(--accent); color: white; }
+
+        .result-box {
+            margin-top: 20px; padding: 20px; border-radius: 18px;
+            background: rgba(108, 92, 231, 0.07); animation: slideUp 0.4s ease;
+        }
+        .score { font-size: 54px; font-weight: 800; color: var(--accent); margin: 5px 0; }
+        .advice { font-size: 13px; opacity: 0.8; line-height: 1.5; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body id="body">
+
+<div class="calc-card">
+    <button class="theme-toggle" onclick="document.getElementById('body').classList.toggle('dark-mode')">🌓</button>
+    <h2>📊 Мой Прогноз</h2>
+
+    <input type="text" id="marksInput" placeholder="Текущие оценки: 5, 4, 3..." oninput="calculate()">
+
+    <div class="predict-title">ЧТО БУДЕТ, ЕСЛИ ПОЛУЧУ:</div>
+    <div class="btn-grid">
+        <button class="score-btn" onclick="predict(2)">2</button>
+        <button class="score-btn" onclick="predict(3)">3</button>
+        <button class="score-btn" onclick="predict(4)">4</button>
+        <button class="score-btn" onclick="predict(5)">5</button>
+    </div>
+
+    <div id="resultBox" class="result-box">
+        <div class="score" id="averageScore">0.00</div>
+        <p id="adviceText" class="advice">Введите оценки выше</p>
+    </div>
+</div>
+
+<script>
+    function getMarks() {
+        const input = document.getElementById('marksInput').value;
+        return input.replace(/,/g, ' ').split(/\s+/).filter(x => x !== '').map(Number);
+    }
+
+    function calculate(extraMark = null) {
+        let marks = getMarks();
+        if (extraMark) marks.push(extraMark);
+
+        const resultBox = document.getElementById('resultBox');
+        if (marks.length === 0) {
+            document.getElementById('averageScore').innerText = "0.00";
+            document.getElementById('adviceText').innerText = "Жду твоих оценок...";
+            return;
+        }
+
+        const avg = marks.reduce((a, b) => a + b, 0) / marks.length;
+        document.getElementById('averageScore').innerText = avg.toFixed(2);
+
+        let advice = "";
+        if (avg >= 4.5) advice = "Это уверенная пятёрка! 🌟";
+        else if (avg >= 3.5) advice = "Выходит крепкая четвёрка. 👍";
+        else if (avg >= 2.5) advice = "Пока только тройка. Нужно поднажать! ⚡";
+        else advice = "Осторожно, выходит двойка! 🚩";
+
+        if (extraMark) advice = `Если получишь ${extraMark}, будет: ${advice}`;
+        document.getElementById('adviceText').innerText = advice;
+    }
+
+    function predict(val) {
+        calculate(val);
+        // Небольшой эффект вспышки на результате
+        const scoreDisp = document.getElementById('averageScore');
+        scoreDisp.style.transform = "scale(1.1)";
+        setTimeout(() => scoreDisp.style.transform = "scale(1)", 200);
+    }
+</script>
+</body>
+</html>
+
+
